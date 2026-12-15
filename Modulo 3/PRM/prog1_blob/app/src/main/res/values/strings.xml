@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Campo BLOB</string>
+    <string name="titulo_login">Campo BLOB</string>
+    <string name="subtitulo_login">Cadastro e login com foto da galeria</string>
+    <string name="desc_foto">Foto do usuario</string>
+    <string name="escolher_foto">ESCOLHER FOTO</string>
+    <string name="hint_login">Login</string>
+    <string name="hint_senha">Senha</string>
+    <string name="hint_pesquisa">Pesquisar pelo login</string>
+    <string name="cadastrar">CADASTRAR</string>
+    <string name="logar">LOGAR</string>
+    <string name="alterar">ALTERAR</string>
+    <string name="deletar">DELETAR</string>
+    <string name="listar">LISTAR</string>
+    <string name="pesquisar">PESQUISAR</string>
+    <string name="rotulo_login">Login</string>
+    <string name="nome_aluno">Kleberson Duarte Santos</string>
+</resources>

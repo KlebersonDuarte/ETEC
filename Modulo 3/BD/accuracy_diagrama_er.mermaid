@@ -1,0 +1,150 @@
+erDiagram
+    Usuario ||--o{ Carteira : possui
+    Usuario ||--o{ Token_Usuario : gera
+    Usuario ||--o{ Sessao_Usuario : abre
+    Usuario ||--o{ Usuario_OAuth : vincula
+    Usuario ||--|| Preferencia_Usuario : configura
+    Usuario ||--o{ Notificacao : recebe
+    Usuario ||--o{ Item_Progresso : progride
+    Usuario ||--o{ Favorito_Curso : favorita
+    Usuario ||--o{ Usuario_Resposta_Perfil : responde
+
+    Carteira ||--o{ Item_Investimento : contem
+    Carteira ||--o{ Aporte : registra
+    Carteira ||--o{ Aporte_Recorrente : agenda
+
+    Ativo ||--o{ Item_Investimento : "usado em"
+    Ativo ||--o{ Aporte : "usado em"
+    Ativo ||--o{ Aporte_Recorrente : "usado em"
+    Ativo ||--o{ Cotacao_Ativo : possui
+
+    Trilha ||--o{ Atividade : contem
+    Curso ||--o{ Atividade : "usado em"
+    Atividade ||--o{ Item_Progresso : acompanhada
+
+    Curso ||--o{ Favorito_Curso : favoritado
+
+    Administrador ||--o{ Curso : cadastra
+    Administrador ||--o{ Noticia : publica
+
+    Campo ||--o{ Ocorrencia : tem
+    Campo ||--o{ Usuario_Resposta_Perfil : "respondido em"
+    Ocorrencia ||--o{ Usuario_Resposta_Perfil : escolhida
+
+    Usuario {
+        int id_usuario PK
+        string nome_usuario
+        string cpf_usuario
+        string telefone_usuario
+        string email_usuario
+        string senha_usuario
+        enum perfil_usuario
+        bool email_verificado_usuario
+    }
+
+    Carteira {
+        int id_carteira PK
+        int id_usuario FK
+        string nome_carteira
+        enum tipo_carteira
+        decimal saldo_livre_carteira
+    }
+
+    Ativo {
+        int id_ativo PK
+        string simbolo_ativo
+        string nome_ativo
+        enum categoria_ativo
+        bool cotacao_automatica_ativo
+    }
+
+    Cotacao_Ativo {
+        int id_cotacao PK
+        int id_ativo FK
+        date data_cotacao
+        decimal preco_fechamento_cotacao
+    }
+
+    Item_Investimento {
+        int id_item_investimento PK
+        int id_carteira FK
+        int id_ativo FK
+        decimal quantidade_item
+        decimal preco_medio_item
+    }
+
+    Aporte {
+        int id_aporte PK
+        int id_carteira FK
+        int id_ativo FK
+        enum tipo_aporte
+        decimal quantidade_aporte
+        decimal valor_aporte
+        enum recorrencia_aporte
+        enum status_aporte
+        date data_aporte
+    }
+
+    Aporte_Recorrente {
+        int id_aporte_recorrente PK
+        int id_carteira FK
+        int id_ativo FK
+        decimal valor_recorrente
+        enum frequencia_recorrente
+        bool ativo_flag_recorrente
+    }
+
+    Trilha {
+        int id_trilha PK
+        string titulo_trilha
+    }
+
+    Curso {
+        int id_curso PK
+        string titulo_curso
+        enum categoria_curso
+        enum nivel_curso
+        int duracao_minutos_curso
+        int id_administrador FK
+    }
+
+    Atividade {
+        int id_atividade PK
+        int id_trilha FK
+        int id_curso FK
+        int ordem_atividade
+    }
+
+    Item_Progresso {
+        int id_item_progresso PK
+        int id_usuario FK
+        int id_atividade FK
+        int percentual_progresso
+        bool concluido_progresso
+    }
+
+    Administrador {
+        int id_administrador PK
+        string nome_administrador
+        string email_administrador
+        enum nivel_acesso_administrador
+    }
+
+    Noticia {
+        int id_noticia PK
+        int id_administrador FK
+        string titulo_noticia
+        enum categoria_noticia
+    }
+
+    Campo {
+        int id_campo PK
+        string descricao_campo
+    }
+
+    Ocorrencia {
+        int id_ocorrencia PK
+        int id_campo FK
+        string descricao_ocorrencia
+        int pontuacao_ocorrencia
+    }

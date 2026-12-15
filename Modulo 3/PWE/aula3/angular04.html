@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-br" ng-app="appAluno">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Alunos - Aula 4</title>
+
+    <!-- Biblioteca AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        h1, h2 {
+            color: #263238;
+        }
+
+        .formulario, .lista-alunos, .estatisticas {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin-right: 8px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-cadastrar {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .btn-limpar {
+            background-color: #757575;
+            color: white;
+        }
+
+        .btn-editar {
+            background-color: #ff9800;
+            color: white;
+            padding: 7px 12px;
+        }
+
+        .btn-excluir {
+            background-color: #d32f2f;
+            color: white;
+            padding: 7px 12px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .mensagem {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .sucesso {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .erro {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .aviso {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #cccccc;
+            text-align: left;
+        }
+
+        th {
+            background-color: #263238;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #eeeeee;
+        }
+
+        .sem-alunos {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .contador {
+            font-weight: bold;
+            color: #1976d2;
+        }
+
+        .filtros {
+            margin-bottom: 20px;
+        }
+
+        .estatisticas p {
+            font-size: 18px;
+        }
+
+        .maior-idade {
+            font-weight: bold;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+
+<body ng-controller="AlunoController">
+
+    <h1>Sistema de Cadastro de Alunos</h1>
+
+    <!-- Mensagem -->
+    <div class="mensagem" ng-class="tipoMensagem" ng-show="mensagem">{{ mensagem }}</div>
+
+    <!-- FORMULÁRIO -->
+    <div class="formulario">
+
+        <h2 ng-if="indiceEdicao === -1">Novo aluno</h2>
+
+        <h2 ng-if="indiceEdicao !== -1">Editar aluno</h2>
+
+        <form name="formAluno" ng-submit="salvarAluno()" novalidate>
+            <label>Nome:</label>
+            <input type="text" name="nome" ng-model="novoAluno.nome" placeholder="Digite o nome do aluno" required>
+
+            <label>Idade:</label>
+            <input type="number" name="idade" ng-model="novoAluno.idade" min="10" max="100" required>
+
+            <label>Curso:</label>
+
+            <select name="curso" ng-model="novoAluno.curso" ng-options="curso for curso in cursos" required>
+                <option value="">Selecione um curso</option>
+            </select>
+
+            <label>Cidade:</label>
+            <input type="text" ng-model="novoAluno.cidade" required>
+
+            <button type="submit" class="btn-cadastrar" ng-disabled="formAluno.$invalid">{{ indiceEdicao === -1 ? 'Cadastrar' : 'Salvar alterações' }}</button>
+            <button type="button" class="btn-limpar" ng-click="limparFormulario()">Limpar</button>
+        </form>
+    </div>
+    <!-- ESTATÍSTICAS -->
+
+    <div class="estatisticas">
+
+        <h2>Estatísticas</h2>
+
+        <p>Total de alunos:<strong>{{ alunos.length }}</strong></p>
+
+        <p ng-if="alunos.length > 0">Média de idade:<strong>{{ calcularMediaIdade() | number:1 }}</strong></p>
+
+        <p ng-if="alunos.length > 0">Alunos maiores de idade:<strong>{{ contarMaiores() }}</strong>
+        </p>
+    </div>
+
+    <!-- LISTAGEM -->
+
+    <div class="lista-alunos">
+        <h2>Alunos cadastrados</h2>
+
+        <!-- PESQUISA -->
+        <div class="filtros">
+
+            <label>Pesquisar aluno:</label>
+            <input type="text" ng-model="pesquisa" placeholder="Digite nome, curso ou cidade">
+
+            <label>Ordenar por:</label>
+
+            <select ng-model="ordenacao">
+                <option value="nome">Nome</option>
+                <option value="idade">Idade</option>
+                <option value="curso">Curso</option>
+                <option value="cidade">Cidade</option>
+            </select>
+
+        </div>
+
+        <p class="contador">Total encontrado:{{ alunosFiltrados.length }}</p>
+
+        <div class="sem-alunos" ng-show="alunos.length === 0">Nenhum aluno foi cadastrado.</div>
+
+        <table ng-show="alunos.length > 0">
+
+            <thead>
+                <tr>
+                    <th>Nº</th>
+                    <th>Nome</th>
+                    <th>Idade</th>
+                    <th>Curso</th>
+                    <th>Cidade</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr ng-repeat="aluno in (alunosFiltrados = (alunos | filter:pesquisa | orderBy:ordenacao))">
+
+                    <td>
+                        {{ $index + 1 }}
+                    </td>
+
+                    <td>
+                        {{ aluno.nome | uppercase }}
+                    </td>
+
+                    <td>
+                        {{ aluno.idade }} anos
+                    </td>
+
+                    <td>
+                        {{ aluno.curso }}
+                    </td>
+
+                    <td>
+                        {{ aluno.cidade }}
+                    </td>
+                    <td>
+                        <span ng-if="aluno.idade >= 18" class="maior-idade">Maior de idade</span>
+                        <span ng-if="aluno.idade < 18">Menor de idade</span>
+                    </td>
+                    <td>
+                        <button class="btn-editar" ng-click="editarAluno(aluno)">Editar</button>
+                        <button class="btn-excluir" ng-click="excluirAluno(aluno)">Excluir</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <script>
+        //criando o modulo
+        const app = angular.module("appAluno", []);
+
+        //criando o controller
+        app.controller("AlunoController", function ($scope) {
+
+            //Lista de cursos
+            $scope.cursos = [
+                "Informática para internet",
+                "Desenvolvimento de Sistemas",
+                "Administração",
+                "Recursos Humanos"
+            ];
+
+            //Lista inicial
+            $scope.alunos = [
+                {
+                    nome: "Carlos",
+                    idade: 18,
+                    curso: "Informática para internet",
+                    cidade: "Santo André"
+
+                },
+                {
+                    nome: "Mariana",
+                    idade: 17,
+                    curso: "Desenvolvimento de Sistemas",
+                    cidade: "São Bernardo do Campo"
+                }
+            ];
+
+            //objeto usado pelo formulário
+            $scope.novoAluno = {};
+
+            //indica se estamos cadastrando ou editando
+            $scope.indiceEdicao = -1;
+
+            //ordenação inicial
+            $scope.ordenacao = "nome";
+
+            //CADASTRAR OU ALTERAR
+            $scope.salvarAluno = function () {
+                if ($scope.indiceEdicao === -1) {
+
+                    //CADASTRO
+
+                    const aluno =
+                        angular.copy($scope.novoAluno);
+
+                    $scope.alunos.push(aluno);
+
+                    $scope.mensagem =
+                        "Aluno Cadastrado com Sucesso!";
+
+                    $scope.tipoMensagem =
+                        "sucesso";
+                } else {
+                    //EDICAO
+
+                    $scope.alunos[$scope.indiceEdicao] =
+                        angular.copy($scope.novoAluno);
+
+                    $scope.mensagem =
+                        "Aluno alterado com sucesso!";
+
+                    $scope.tipoMensagem =
+                        "sucesso";
+                }
+
+                $scope.limparFormulario();
+            };
+
+            //EDITAR
+            $scope.editarAluno = function (aluno) {
+
+                $scope.indiceEdicao =
+                    $scope.alunos.indexOf(aluno);
+
+                $scope.novoAluno =
+                    angular.copy(aluno);
+
+                $scope.mensagem =
+                    "Aluno selecionado para edição";
+
+                $scope.tipoMensagem =
+                    "aviso";
+            };
+
+            //EXCLUIR
+            $scope.excluirAluno = function (aluno) {
+                const indice =
+                    $scope.alunos.indexOf(aluno);
+
+                const nome =
+                    aluno.nome;
+
+                $scope.alunos.splice(indice, 1);
+
+                $scope.mensagem =
+                    "O aluno " + nome + " foi excluído";
+
+                $scope.tipoMensagem =
+                    "erro";
+            };
+
+            //LIMPAR
+            $scope.limparFormulario = function () {
+                $scope.novoAluno = {};
+
+                $scope.indiceEdicao = -1;
+
+                if ($scope.fomAluno) {
+                    $scope.formAluno.$setPristine();
+                    $scope.fomAluno.$setUntouched();
+                }
+            };
+
+            //MEDIA DAS IDADES
+            $scope.calcularMediaIdade = function () {
+                if ($scope.alunos.length === 0) {
+                    return 0;
+                }
+                let soma = 0;
+
+                for (let aluno of $scope.alunos) {
+                    soma += aluno.idade;
+                }
+
+                return soma / $scope.alunos.length;
+            };
+
+            //CONTAR MAIORES DE IDADE
+            $scope.contarMaiores = function () {
+                let quantidade = 0;
+
+                for(let aluno of $scope.alunos){
+                    if(aluno.idade >= 18){
+                        quantidade++
+                    }
+                }
+                return quantidade;
+            };
+        });      
+    </script>
+</body>
+</html>
