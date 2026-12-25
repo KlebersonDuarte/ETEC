@@ -22,4 +22,12 @@ Projetos desenvolvidos durante o curso Técnico em Desenvolvimento de Sistemas n
 | `PRM` | Programação de Aplicativos Mobile I | Java, Android |
 | `SEB` | Sistemas Embarcados | C++, Arduino |
 
+### Módulo III
+
+| Pasta | Disciplina | Tecnologias |
+|---|---|---|
+| `BD` | Banco de Dados III | MySQL, MySQL Workbench |
+| `PRM` | Programação de Aplicativos Mobile II | Java, Android |
+| `PWE` | Programação Web III | HTML, CSS, JavaScript, AngularJS |
+
 Cada pasta tem seu próprio README com mais detalhes sobre a disciplina e os projetos.
